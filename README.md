@@ -2,7 +2,7 @@
 
 ![Icono de RESONIQ](assets/brand/resoniq-app-128.png)
 
-[Descargar el instalador 0.2.13 para Windows x64](https://github.com/valvik77/Resoniq/releases/tag/v0.2.13).
+[Descargar el instalador 0.2.17 para Windows x64](https://github.com/valvik77/Resoniq/releases/tag/v0.2.17).
 Instala RESONIQ y usa el asistente de VB-CABLE incluido al finalizar.
 El instalador activa el control de volumen de Windows del cable. Tras instalar
 VB-CABLE, reinicia Windows y selecciona CABLE Input como salida de Windows
@@ -14,13 +14,15 @@ VB-CABLE o controlador propio, RESONIQ DSP Engine y salida física por WASAPI. E
 es ofrecer la mejora de altavoces de portátil que busca el usuario. El perfil
 Laptop Impact+ fue aprobado por escucha en el Lenovo Legion Pro 5 83LU.
 
-La versión local **0.2.17** reúne la interfaz actual y el audio de la **0.2.0
+La versión local **0.2.18** reúne la interfaz actual y el audio de la **0.2.0
 archivada**, recuperado por petición del usuario. Incluye iconos, temas
 claro/oscuro/sistema, Ajustes, inicio con Windows y minimizado, entrada virtual,
 lectura del volumen de Windows, versión visible y Acerca de. El motor, el búfer
 y el bucle de audio conservan el código archivado; el favorito y la sesión
 se mantienen. Detalles y verificaciones en [esta entrega local](docs/CLASSIC_UI_2026-10-14.md).
-La última descarga publicada en GitHub sigue siendo la 0.2.13.
+La descarga publicada en GitHub sigue siendo la release `v0.2.17`; la 0.2.18,
+generada y comprobada, corrige la comprobación de firmas del asistente de
+VB-CABLE y todavía no está publicada.
 
 ## Uso en este equipo
 
@@ -116,8 +118,9 @@ ctest --test-dir build -C Release --output-on-failure
 python tests/test_driver_package.py
 ```
 
-Hay dieciocho pruebas en Windows: DSP, perfiles, entrada virtual, recuperación, comparación interna, timbre,
-transitorios, medición, preferencias, elección de calibración, WAV, GUI y errores
+Hay diecinueve pruebas en Windows: DSP, perfiles, entrada virtual, recuperación, comparación interna, timbre,
+transitorios, medición, preferencias, elección de calibración, WAV, GUI, inicio
+con Windows y errores
 WASAPI, silencio del endpoint e intensidad experimental. Las pruebas WASAPI de error comprueban entradas
 inválidas y COM STA sin abrir el micrófono; la de silencio comprueba mute, cero
 y notificaciones sin asignaciones.
@@ -144,16 +147,16 @@ No sustituye un instalador ni la firma de producción.
 
 ## Instalador y dispositivo virtual
 
-El instalador publicado es `dist/RESONIQ-Setup-0.2.13-x64-VBCABLE.msi`, generado
-con `installer/Build-CableInstaller.ps1` y publicado como v0.2.13. Instala
-RESONIQ y añade un asistente «Instalar VB-CABLE» al menú Inicio; al finalizar
-ofrece abrirlo.
-El instalador local actual es `dist/RESONIQ-Setup-0.2.17-x64-VBCABLE.msi`,
-generado y comprobado pero todavía sin instalar: en el equipo de desarrollo
-sigue instalada la 0.2.15. Sin publicar: interfaz actual
-con audio de la 0.2.0 archivada. La instalación conserva el controlador propio
-existente, Realtek como salida y los datos del usuario. Las 0.2.14 y 0.2.0
-permanecen respaldadas. La historia del diagnóstico está en
+El instalador publicado es el de la release v0.2.17. El instalador local actual
+es `dist/RESONIQ-Setup-0.2.18-x64-VBCABLE.msi`, generado con
+`installer/Build-CableInstaller.ps1` y comprobado pero sin publicar: su
+asistente acepta la firma del .sys que las versiones actuales de Windows
+presentan como primaria. Instala RESONIQ y añade un asistente «Instalar
+VB-CABLE» al menú Inicio; al finalizar ofrece abrirlo. En el equipo de
+desarrollo sigue instalada la 0.2.17.
+La instalación conserva el controlador propio existente, Realtek como salida y
+los datos del usuario. Las 0.2.14 y 0.2.0 permanecen respaldadas. La historia
+del diagnóstico está en
 [ROUTE_DIAGNOSTIC_2026-10-14.md](docs/ROUTE_DIAGNOSTIC_2026-10-14.md).
 
 Los cambios siguientes describen las versiones publicadas anteriores. Las

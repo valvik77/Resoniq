@@ -149,4 +149,17 @@ $taskProductionRejected=$false
 try {& (Join-Path $taskRoot 'installer/Build-Installer.ps1') -Production}catch {$taskProductionRejected=$true}
 if(-not $taskProductionRejected){throw 'Test-signed driver was accepted for production'}
 }
+if($Cable) {
+    # The graceful close must be exercised, not only read from the tables:
+    # two isolated copies, one closed by the packaged action and one by the
+    # Restart Manager, both saving their sessions before exiting. The harness
+    # and its DLL are looked up in whatever build tree has them, newest first,
+    # so a stale tree without the fixture cannot satisfy the check.
+    $taskHarness=Get-ChildItem -Path (Join-Path $taskRoot 'build') -Filter 'resoniq_shutdown_tests.exe' -Recurse -ErrorAction SilentlyContinue |
+        Where-Object {Test-Path (Join-Path $_.DirectoryName 'resoniq_close.dll') -PathType Leaf} |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if(-not $taskHarness){throw 'Shutdown fixture not built (resoniq_shutdown_tests.exe with resoniq_close.dll beside it)'}
+    & $taskHarness.FullName $taskMsi (Join-Path $taskHarness.DirectoryName 'resoniq_close.dll') (Join-Path $taskInstalled 'resoniq.exe') (Join-Path $taskInstalled 'resoniq.exe') (Join-Path $taskWork 'shutdown')
+    if($LASTEXITCODE -ne 0){throw 'Graceful shutdown fixture failed'}
+}
 Write-Output ('PASS: MSI payload, OS gate, prerequisites, driver isolation and installed layout GUI; Cable='+$Cable+'; audio_test='+$(if($SkipAudioTest){'SKIPPED'}else{'PASS'})+'; evidence: '+$taskWork)

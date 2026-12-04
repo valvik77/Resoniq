@@ -22,6 +22,16 @@ struct Fixture {
         fs::create_directories(folder/L"profiles");fs::create_directories(data);
         const auto exe=folder/L"resoniq.exe";fs::copy_file(source,exe,fs::copy_options::overwrite_existing);
         std::ofstream(folder/L"installed.marker")<<"isolated shutdown fixture\n";
+        // The route must never open during the test: the fixture preferences
+        // save a virtual input that no machine has, so ensureAudio fails
+        // before any device is touched. A missing saved output no longer
+        // guarantees that on its own, because current builds propose the
+        // default physical output when the saved one is gone.
+        fs::create_directories(data/L"config");
+        {std::ofstream preferences(data/L"config/settings.user.txt");
+         preferences<<"start_with_windows 0\nstart_minimised 0\nclose_exits 0\n"
+                       "auto_reconnect 0\ndsp_at_start 0\ntheme_mode 0\n"
+                       "virtual_input_id \"missing-isolated-shutdown-input\"\n";}
         std::wstring command=L"\""+exe.wstring()+L"\" --tray --data-dir \""+data.wstring()+L"\" --profile \""+profile.wstring()+L"\"";
         STARTUPINFOW startup{};startup.cb=sizeof(startup);startup.dwFlags=STARTF_USESHOWWINDOW;startup.wShowWindow=SW_HIDE;
         check(CreateProcessW(exe.c_str(),command.data(),nullptr,nullptr,FALSE,0,nullptr,folder.c_str(),&startup,&process)!=FALSE,"Cannot start isolated fixture");
@@ -45,7 +55,7 @@ int wmain(int argc,wchar_t** argv) {
         const auto work=fs::absolute(argv[5]);fs::create_directories(work);
         dps::Profile profile;profile.outputId="missing-isolated-shutdown-output";
         const auto profilePath=work/L"fixture.dps";dps::saveProfile(profilePath,profile);
-        // A missing saved output prevents either fixture from opening audio.
+        // Neither fixture can open audio: see the fixture preferences above.
         Fixture legacy(fs::absolute(argv[4]),work/L"legacy",profilePath);
         Fixture current(fs::absolute(argv[3]),work/L"current",profilePath);
         DWORD_PTR response=0;

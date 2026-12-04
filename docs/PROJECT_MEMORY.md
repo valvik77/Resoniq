@@ -1,5 +1,66 @@
 # Memoria del proyecto
 
+## Asistente VB-CABLE, fixture de cierre y verificación con VS 18 — 4 de diciembre de 2026, 0.2.18
+
+ROTO POR UN CAMBIO DE WINDOWS, REPARADO: `test_installer -Cable` fallaba en
+«Packaged assistant verification» con «Editor inesperado:
+vbaudio_cable64_win10.sys». El paquete es byte-idéntico (el SHA256 del ZIP está
+fijado y pasa), así que no cambió VB-Audio: cambió qué firma de las DOS que
+lleva el .sys presenta Windows como primaria. Signtool confirma sobre el .sys
+extraído: firma 0 BUREL VINCENT (EV GlobalSign, timestamp 2024-10-08) y firma 1
+Microsoft Windows Hardware Compatibility Publisher (WHQL, timestamp
+2024-10-08), ambas Válidas; el .cat es WHCP. `installer/Prepare-VBCABLE.ps1`
+exigía WHCP como firmante único del .sys: ahora acepta WHCP o BUREL VINCENT
+para el .sys; el .cat sigue exigiendo WHCP y el setup, BUREL. El catálogo es lo
+que valida el kernel y el paquete completo va fijado por hash, así que el
+modelo de confianza no se afloja.
+
+`tests/test_vbcable_prepare.ps1` pasa COMPLETO con descarga real (evidencia
+build/vbcable-prepare-test-c2d9e1c9309e4e46863b7cc2b1afc6f5). El propio test
+tenía un fallo de arnés: en Windows PowerShell 5.1, capturar stderr con `2>&1`
+bajo ErrorActionPreference=Stop convertía el rechazo ESPERADO del ZIP alterado
+en una excepción del arnés; corregido acotando la preferencia de error a esa
+llamada. Ese mismo fallo habría enmascarado la corrección del asistente.
+
+FIXTURE DE CIERRE RECUPERADO: `resoniq_shutdown_tests` estaba compilado pero
+huérfano desde la 0.2.9 (ni CTest ni scripts lo ejecutaban). Cableado en
+`tests/test_installer.ps1` (rama -Cable), que busca el harness y su
+resoniq_close.dll en el árbol de build más reciente que los tenga, así un árbol
+anticuado sin el fixture no puede colar. Además su fixture tenía un supuesto
+falso: comentaba que «una salida guardada inexistente impide abrir audio», y
+desde la 0.2.17 una salida desconocida PROPONE la predeterminada; en este
+equipo, con transporte virtual presente, los dos fixtures habrían abierto la
+ruta de audio real y competido con la aplicación instalada. Corregido: el
+fixture escribe preferencias aisladas con `virtual_input_id` inexistente, así
+que `ensureAudio` falla antes de tocar ningún dispositivo. El candado de
+instancia única no estorba porque ignora los procesos con `--data-dir`, y
+`reconcileStartup` no escribe nada con `start_with_windows 0` (decide()
+devuelve None inmediatamente). PASA: cierre a bandeja, salida por la acción del
+instalador con alcance exacto de ruta, sesiones guardadas y Restart Manager
+cancelado y confirmado (evidencia build/installer-test-ba051af61a1049be9b4059d6b8c1f504).
+
+VERSIÓN 0.2.18 porque el asistente empaquetado en el MSI cambia. MSI
+`dist/RESONIQ-Setup-0.2.18-x64-VBCABLE.msi`, SHA256
+020D383CCE1EE3C8BC206A4873A7F9D8700A13C8042986B614999F4F22311471, exe
+165A16BF58953F453605A5D6780E0614204BEEB1B2C43A12F9CCD1D546357461. SIN publicar
+y SIN instalar: la release pública sigue siendo v0.2.17 y en este equipo sigue
+instalada la 0.2.17. IMPORTANTE: el MSI v0.2.17 publicado lleva el asistente
+con la comprobación antigua; en Windows actual puede fallar con «Editor
+inesperado». Instalar la 0.2.18 o publicarla queda a decisión del usuario.
+
+VERIFICACIÓN: compilación completa Release/runtime estático sin avisos con los
+Build Tools 18 de este equipo (MSVC 14.52, SDK 26100) en build/vs18-release;
+19/19 CTest (0.2.18); test_installer -Cable -SkipAudioTest pasa. NO usar el
+toolchain portátil en este equipo: build/tools/portable-msvc está incompleto
+(falta crtdbg.h en include y el SDK 10.0.28000.0 que espera portable-env.ps1 no
+está instalado) y build/Release contiene binarios anticuados de otra era
+(incluye dps_transport_tests.exe, prueba que ya no existe). Configurar con
+`cmake -S . -B build/vs18-release -G "Visual Studio 18 2026" -A x64
+-DRESONIQ_STATIC_RUNTIME=ON` usando el cmake de Build Tools. La herramienta
+grep de este entorno devuelve falsos negativos en estas rutas: usar lectura
+directa o findstr. Favorito 5119695B…C3E23E, sesión C3BA7682…4070 y ajustes
+intactos; no se tocó audio, perfiles ni volúmenes; sin commit, push ni release.
+
 ## Escucha: visto bueno PROVISIONAL del ajuste suave — 23 de octubre de 2026, noche
 
 Preguntado si esta base suena como quiere, el usuario responde: «si, parece

@@ -12,7 +12,14 @@ if(-not $taskResult.verified -or $taskResult.installed){throw 'Verification mode
 $taskAltered=Join-Path $taskWork 'altered.zip'
 [IO.File]::WriteAllBytes($taskAltered,[IO.File]::ReadAllBytes($taskResult.package))
 $taskBytes=[IO.File]::ReadAllBytes($taskAltered);$taskBytes[100]=$taskBytes[100] -bxor 1;[IO.File]::WriteAllBytes($taskAltered,$taskBytes)
+# Windows PowerShell 5.1 turns redirected native stderr into an error record,
+# and with ErrorActionPreference=Stop that aborts the test even though the
+# child rejecting the altered package is the expected outcome. The expected
+# rejection must be observed, not treated as a harness failure.
+$taskRejectedPreference=$ErrorActionPreference
+$ErrorActionPreference='Continue'
 $taskRejectedOutput=& $taskPowerShell -NoProfile -ExecutionPolicy Bypass -File $taskScript -VerifyOnly -PackagePath $taskAltered -DataDirectory $taskWork 2>&1
+$ErrorActionPreference=$taskRejectedPreference
 if($LASTEXITCODE -eq 0){throw 'Altered prerequisite accepted'}
 $taskPreview=Start-Process -FilePath $taskPowerShell -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"'+$taskScript+'"'),'-PreviewOnly','-DataDirectory',('"'+$taskWork+'"')) -WindowStyle Hidden -PassThru
 if(-not $taskPreview.WaitForExit(10000)){throw 'Assistant preview timeout'}

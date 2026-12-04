@@ -39,7 +39,14 @@ function Prepare-CablePackage {
     foreach($taskName in @('VBCABLE_Setup_x64.exe','vbaudio_cable64_win10.cat','vbaudio_cable64_win10.sys')) {
         $taskSignature=Get-AuthenticodeSignature -LiteralPath (Join-Path $taskExtract $taskName)
         if($taskSignature.Status -ne 'Valid'){throw ('Firma no valida: '+$taskName)}
-        $taskPublisher=if($taskName -eq 'VBCABLE_Setup_x64.exe'){'BUREL VINCENT'}else{'Microsoft Windows Hardware Compatibility Publisher'}
+        # The catalog must carry the WHQL signature. The driver file carries
+        # two valid signatures, the vendor's EV certificate and the WHQL one,
+        # and Windows reports either as the primary depending on the build,
+        # so both are accepted for the .sys: the catalog is what the kernel
+        # validates and the whole package is hash-pinned besides.
+        $taskPublisher=if($taskName -eq 'VBCABLE_Setup_x64.exe'){'BUREL VINCENT'}
+            elseif($taskName -eq 'vbaudio_cable64_win10.sys'){'Microsoft Windows Hardware Compatibility Publisher|BUREL VINCENT'}
+            else{'Microsoft Windows Hardware Compatibility Publisher'}
         if($taskSignature.SignerCertificate.Subject -notmatch $taskPublisher){throw ('Editor inesperado: '+$taskName)}
     }
     [pscustomobject]@{setup=$taskSetup;package=$taskZip;sha256=$taskExpectedHash;verified=$true;installed=$false}

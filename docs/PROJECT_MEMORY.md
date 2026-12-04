@@ -59,7 +59,8 @@ está instalado) y build/Release contiene binarios anticuados de otra era
 -DRESONIQ_STATIC_RUNTIME=ON` usando el cmake de Build Tools. La herramienta
 grep de este entorno devuelve falsos negativos en estas rutas: usar lectura
 directa o findstr. Favorito 5119695B…C3E23E, sesión C3BA7682…4070 y ajustes
-intactos; no se tocó audio, perfiles ni volúmenes; sin commit, push ni release.
+intactos; no se tocó audio, perfiles ni volúmenes. Commit y push 982743e
+en main; sin release, sin instalar y sin publicar.
 
 ## Escucha: visto bueno PROVISIONAL del ajuste suave — 23 de octubre de 2026, noche
 
